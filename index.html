@@ -35,10 +35,10 @@
         }
 
         .vec-icon {
-            width: 12px;
-            height: 12px;
+            width: 11px;
+            height: 11px;
             stroke: currentColor;
-            stroke-width: 2.2;
+            stroke-width: 2.3;
             stroke-linecap: round;
             stroke-linejoin: round;
             fill: none;
@@ -46,10 +46,10 @@
         }
 
         .vec-icon-sub {
-            width: 11px;
-            height: 11px;
+            width: 10px;
+            height: 10px;
             stroke: currentColor;
-            stroke-width: 2.2;
+            stroke-width: 2.3;
             stroke-linecap: round;
             stroke-linejoin: round;
             fill: none;
@@ -294,7 +294,7 @@
             color: var(--text-muted);
         }
 
-        /* 4 KARTU UTAMA KPI DI KIRI: 2 KOLOM x 2 BARIS */
+        /* 4 KARTU UTAMA KPI DI KIRI: 2 KOLOM x 2 BARIS — ANGKA FULL TINGGI KARTU, IDENTITAS DI SAMPING */
         .kpi-main-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -305,14 +305,15 @@
 
         .kpi-tile {
             border-radius: 7px;
-            padding: 4px 9px;
+            padding: 3px 9px;
             height: var(--kpi-row-height);
             color: #ffffff;
             box-shadow: var(--shadow-card);
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 3px;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             position: relative;
             overflow: hidden;
             cursor: pointer;
@@ -332,61 +333,85 @@
             color: #1e293b;
         }
 
-        .card-top-stream {
+        .kpi-num-wrap {
             display: flex;
-            align-items: baseline;
-            gap: 5px;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .kpi-big-num {
+            font-size: 36px;
+            font-weight: 900;
+            line-height: 0.86;
+            letter-spacing: -1.5px;
+            font-variant-numeric: tabular-nums;
+            display: block;
+            white-space: nowrap;
+        }
+
+        .kpi-big-num.num-3d {
+            font-size: 30px;
+            letter-spacing: -1.2px;
+        }
+
+        .kpi-big-num.num-4d {
+            font-size: 24px;
+            letter-spacing: -1px;
+        }
+
+        .kpi-side-identity {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
             min-width: 0;
-            line-height: 1;
+            flex: 1;
+            text-align: right;
+        }
+
+        .kpi-side-top {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            max-width: 100%;
         }
 
         .card-icon-box {
-            width: 18px;
-            height: 18px;
+            width: 15px;
+            height: 15px;
             border-radius: 4px;
             background: rgba(255, 255, 255, 0.24);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            align-self: center;
         }
 
-        .kpi-big-num {
-            font-size: 15.5px;
+        .kpi-label-main {
+            font-size: 9.5px;
             font-weight: 900;
-            line-height: 1;
-            letter-spacing: -0.3px;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .card-pcs-inline {
-            font-size: 9px;
-            font-weight: 800;
-            text-transform: lowercase;
-            opacity: 0.92;
             letter-spacing: 0.2px;
-        }
-
-        .card-bottom-identity {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 4px;
-            font-size: 9px;
-            font-weight: 800;
             line-height: 1.05;
-            min-width: 0;
-        }
-
-        .card-identity-text {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            opacity: 0.97;
         }
 
-        /* 6 SUB PROGRESS DI KANAN: 2 KE SAMPING x 3 KE BAWAH, TINGGI 3 BARIS = TINGGI 2 BARIS KPI */
+        .kpi-label-sub {
+            font-size: 8.5px;
+            font-weight: 700;
+            opacity: 0.92;
+            line-height: 1.05;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 6 SUB PROGRESS DI KANAN: 2 KE SAMPING x 3 KE BAWAH — ANGKA FULL TINGGI KARTU, IDENTITAS DI SAMPING */
         .sub-progress-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -403,9 +428,10 @@
             height: 100%;
             box-shadow: var(--shadow-card);
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 1px;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 7px;
             overflow: hidden;
             cursor: pointer;
             transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -420,52 +446,68 @@
             background: linear-gradient(160deg, #10b981 0%, #34d399 100%);
         }
 
-        .sub-top-stream {
+        .sub-num-wrap {
             display: flex;
-            align-items: baseline;
-            gap: 4px;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .sub-big-num {
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 0.88;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+            display: block;
+            white-space: nowrap;
+        }
+
+        .sub-big-num.num-3d {
+            font-size: 20px;
+            letter-spacing: -0.8px;
+        }
+
+        .sub-big-num.num-4d {
+            font-size: 16.5px;
+            letter-spacing: -0.6px;
+        }
+
+        .sub-side-identity {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 1px;
             min-width: 0;
-            line-height: 1;
+            flex: 1;
+            text-align: right;
+        }
+
+        .sub-side-top {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            max-width: 100%;
         }
 
         .sub-icon-box {
-            width: 14px;
-            height: 14px;
-            border-radius: 4px;
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
             background: rgba(255, 255, 255, 0.22);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            align-self: center;
-        }
-
-        .sub-big-num {
-            font-size: 12.5px;
-            font-weight: 900;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .sub-pcs-inline {
-            font-size: 8px;
-            font-weight: 800;
-            text-transform: lowercase;
-            opacity: 0.92;
-        }
-
-        .sub-identity-line {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 4px;
-            font-size: 8.5px;
-            font-weight: 800;
-            line-height: 1.05;
-            min-width: 0;
         }
 
         .sub-title-text {
+            font-size: 8.5px;
+            font-weight: 800;
+            line-height: 1.05;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -475,6 +517,7 @@
             font-size: 8px;
             font-weight: 700;
             opacity: 0.92;
+            line-height: 1.05;
             white-space: nowrap;
             flex-shrink: 0;
         }
@@ -863,71 +906,79 @@
             <!-- KIRI: 4 KARTU UTAMA KPI -->
             <div class="panel-col">
                 <div class="panel-col-title">
-                    <span>Tracking Progress</span>
+                    <span>KPI Utama Tracking Progress</span>
                     <span class="hint">Klik kartu untuk filter tabel</span>
                 </div>
 
                 <div class="kpi-main-grid">
                     <div class="kpi-tile tile-blue" data-quick-filter="NEW_GRINDING">
-                        <div class="card-top-stream">
-                            <div class="card-icon-box">
-                                <svg class="vec-icon" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                                </svg>
-                            </div>
+                        <div class="kpi-num-wrap">
                             <span id="kpi-new-qty" class="kpi-big-num">0</span>
-                            <span class="card-pcs-inline">pcs</span>
                         </div>
-                        <div class="card-bottom-identity">
-                            <span id="kpi-new-identity" class="card-identity-text">NEW GRINDING • 0 Item</span>
+                        <div class="kpi-side-identity">
+                            <div class="kpi-side-top">
+                                <div class="card-icon-box">
+                                    <svg class="vec-icon" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                    </svg>
+                                </div>
+                                <span class="kpi-label-main">NEW GRINDING</span>
+                            </div>
+                            <span id="kpi-new-identity" class="kpi-label-sub">pcs • 0 Item</span>
                         </div>
                     </div>
 
                     <div class="kpi-tile tile-indigo" data-quick-filter="RE_GRINDING">
-                        <div class="card-top-stream">
-                            <div class="card-icon-box">
-                                <svg class="vec-icon" viewBox="0 0 24 24">
-                                    <polyline points="23 4 23 10 17 10"/>
-                                    <polyline points="1 20 1 14 7 14"/>
-                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                                </svg>
-                            </div>
+                        <div class="kpi-num-wrap">
                             <span id="kpi-re-qty" class="kpi-big-num">0</span>
-                            <span class="card-pcs-inline">pcs</span>
                         </div>
-                        <div class="card-bottom-identity">
-                            <span id="kpi-re-identity" class="card-identity-text">RE GRINDING • 0 Item</span>
+                        <div class="kpi-side-identity">
+                            <div class="kpi-side-top">
+                                <div class="card-icon-box">
+                                    <svg class="vec-icon" viewBox="0 0 24 24">
+                                        <polyline points="23 4 23 10 17 10"/>
+                                        <polyline points="1 20 1 14 7 14"/>
+                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                                    </svg>
+                                </div>
+                                <span class="kpi-label-main">RE GRINDING</span>
+                            </div>
+                            <span id="kpi-re-identity" class="kpi-label-sub">pcs • 0 Item</span>
                         </div>
                     </div>
 
                     <div class="kpi-tile tile-emerald" data-quick-filter="FINISH">
-                        <div class="card-top-stream">
-                            <div class="card-icon-box">
-                                <svg class="vec-icon" viewBox="0 0 24 24">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
-                            </div>
+                        <div class="kpi-num-wrap">
                             <span id="kpi-finish-qty" class="kpi-big-num">0</span>
-                            <span class="card-pcs-inline">pcs</span>
                         </div>
-                        <div class="card-bottom-identity">
-                            <span id="kpi-finish-identity" class="card-identity-text">SELESAI • 0 Item</span>
+                        <div class="kpi-side-identity">
+                            <div class="kpi-side-top">
+                                <div class="card-icon-box">
+                                    <svg class="vec-icon" viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                </div>
+                                <span class="kpi-label-main">SELESAI</span>
+                            </div>
+                            <span id="kpi-finish-identity" class="kpi-label-sub">pcs • 0 Item</span>
                         </div>
                     </div>
 
                     <div class="kpi-tile tile-amber" data-quick-filter="REPAIR">
-                        <div class="card-top-stream">
-                            <div class="card-icon-box">
-                                <svg class="vec-icon" viewBox="0 0 24 24">
-                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                                </svg>
-                            </div>
+                        <div class="kpi-num-wrap">
                             <span id="kpi-repair-qty" class="kpi-big-num">0</span>
-                            <span class="card-pcs-inline">pcs</span>
                         </div>
-                        <div class="card-bottom-identity">
-                            <span id="kpi-repair-identity" class="card-identity-text">REPAIR • 0 Item</span>
+                        <div class="kpi-side-identity">
+                            <div class="kpi-side-top">
+                                <div class="card-icon-box">
+                                    <svg class="vec-icon" viewBox="0 0 24 24">
+                                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                                    </svg>
+                                </div>
+                                <span class="kpi-label-main">REPAIR</span>
+                            </div>
+                            <span id="kpi-repair-identity" class="kpi-label-sub">pcs • 0 Item</span>
                         </div>
                     </div>
                 </div>
@@ -942,107 +993,113 @@
 
                 <div class="sub-progress-grid">
                     <div class="sub-tile" data-popup-stage="PREPARE MANUAL">
-                        <div class="sub-top-stream">
-                            <div class="sub-icon-box">
-                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
-                                    <rect x="8" y="2" width="8" height="4" rx="1"/>
-                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-                                    <path d="M9 12h6M9 16h4"/>
-                                </svg>
-                            </div>
+                        <div class="sub-num-wrap">
                             <span id="sub-prepare-qty" class="sub-big-num">0</span>
-                            <span class="sub-pcs-inline">pcs</span>
                         </div>
-                        <div class="sub-identity-line">
-                            <span class="sub-title-text">Total Prepare Manual</span>
-                            <span id="sub-prepare-batch" class="sub-batch-text">0 batch</span>
+                        <div class="sub-side-identity">
+                            <div class="sub-side-top">
+                                <div class="sub-icon-box">
+                                    <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                        <rect x="8" y="2" width="8" height="4" rx="1"/>
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                        <path d="M9 12h6M9 16h4"/>
+                                    </svg>
+                                </div>
+                                <span class="sub-title-text">Prepare Manual</span>
+                            </div>
+                            <span id="sub-prepare-batch" class="sub-batch-text">pcs • 0 batch</span>
                         </div>
                     </div>
 
                     <div class="sub-tile" data-popup-stage="GRINDING CNC">
-                        <div class="sub-top-stream">
-                            <div class="sub-icon-box">
-                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
-                                    <path d="M3 21V8l7 4V8l7 4V4h4v17H3z"/>
-                                    <path d="M7 16h2M12 16h2"/>
-                                </svg>
-                            </div>
+                        <div class="sub-num-wrap">
                             <span id="sub-cnc-qty" class="sub-big-num">0</span>
-                            <span class="sub-pcs-inline">pcs</span>
                         </div>
-                        <div class="sub-identity-line">
-                            <span class="sub-title-text">Total Loading CNC</span>
-                            <span id="sub-cnc-batch" class="sub-batch-text">0 batch</span>
+                        <div class="sub-side-identity">
+                            <div class="sub-side-top">
+                                <div class="sub-icon-box">
+                                    <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                        <path d="M3 21V8l7 4V8l7 4V4h4v17H3z"/>
+                                        <path d="M7 16h2M12 16h2"/>
+                                    </svg>
+                                </div>
+                                <span class="sub-title-text">Loading CNC</span>
+                            </div>
+                            <span id="sub-cnc-batch" class="sub-batch-text">pcs • 0 batch</span>
                         </div>
                     </div>
 
                     <div class="sub-tile" data-popup-stage="VISUAL CEK DINOLITE">
-                        <div class="sub-top-stream">
-                            <div class="sub-icon-box">
-                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
-                                    <circle cx="11" cy="11" r="6"/>
-                                    <path d="M21 21l-4.35-4.35"/>
-                                </svg>
-                            </div>
+                        <div class="sub-num-wrap">
                             <span id="sub-dinolite-qty" class="sub-big-num">0</span>
-                            <span class="sub-pcs-inline">pcs</span>
                         </div>
-                        <div class="sub-identity-line">
-                            <span class="sub-title-text">Total Check Visual Dinolite</span>
-                            <span id="sub-dinolite-batch" class="sub-batch-text">0 batch</span>
+                        <div class="sub-side-identity">
+                            <div class="sub-side-top">
+                                <div class="sub-icon-box">
+                                    <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                        <circle cx="11" cy="11" r="6"/>
+                                        <path d="M21 21l-4.35-4.35"/>
+                                    </svg>
+                                </div>
+                                <span class="sub-title-text">Check Visual Dinolite</span>
+                            </div>
+                            <span id="sub-dinolite-batch" class="sub-batch-text">pcs • 0 batch</span>
                         </div>
                     </div>
 
                     <div class="sub-tile" data-popup-stage="FINAL INSPECTION ZOLLER">
-                        <div class="sub-top-stream">
-                            <div class="sub-icon-box">
-                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
-                                    <path d="M3 20h18L8 4 3 20z"/>
-                                    <path d="M8 14h4"/>
-                                </svg>
-                            </div>
+                        <div class="sub-num-wrap">
                             <span id="sub-zoller-qty" class="sub-big-num">0</span>
-                            <span class="sub-pcs-inline">pcs</span>
                         </div>
-                        <div class="sub-identity-line">
-                            <span class="sub-title-text">Total Check Zoller</span>
-                            <span id="sub-zoller-batch" class="sub-batch-text">0 batch</span>
+                        <div class="sub-side-identity">
+                            <div class="sub-side-top">
+                                <div class="sub-icon-box">
+                                    <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                        <path d="M3 20h18L8 4 3 20z"/>
+                                        <path d="M8 14h4"/>
+                                    </svg>
+                                </div>
+                                <span class="sub-title-text">Check Zoller</span>
+                            </div>
+                            <span id="sub-zoller-batch" class="sub-batch-text">pcs • 0 batch</span>
                         </div>
                     </div>
 
                     <div class="sub-tile" data-popup-stage="DELIVERY AEROLAP COATING">
-                        <div class="sub-top-stream">
-                            <div class="sub-icon-box">
-                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
-                                    <rect x="1" y="5" width="15" height="11" rx="1.5"/>
-                                    <path d="M16 9h4l3 3v4h-7V9z"/>
-                                    <circle cx="6.5" cy="18" r="2"/>
-                                    <circle cx="18.5" cy="18" r="2"/>
-                                </svg>
-                            </div>
+                        <div class="sub-num-wrap">
                             <span id="sub-delivery-qty" class="sub-big-num">0</span>
-                            <span class="sub-pcs-inline">pcs</span>
                         </div>
-                        <div class="sub-identity-line">
-                            <span class="sub-title-text">Total Delivery Supplier</span>
-                            <span id="sub-delivery-batch" class="sub-batch-text">0 batch</span>
+                        <div class="sub-side-identity">
+                            <div class="sub-side-top">
+                                <div class="sub-icon-box">
+                                    <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                        <rect x="1" y="5" width="15" height="11" rx="1.5"/>
+                                        <path d="M16 9h4l3 3v4h-7V9z"/>
+                                        <circle cx="6.5" cy="18" r="2"/>
+                                        <circle cx="18.5" cy="18" r="2"/>
+                                    </svg>
+                                </div>
+                                <span class="sub-title-text">Delivery Supplier</span>
+                            </div>
+                            <span id="sub-delivery-batch" class="sub-batch-text">pcs • 0 batch</span>
                         </div>
                     </div>
 
                     <div class="sub-tile is-finish-stage" data-popup-stage="FINISH">
-                        <div class="sub-top-stream">
-                            <div class="sub-icon-box">
-                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
-                                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-                                    <line x1="4" y1="22" x2="4" y2="15"/>
-                                </svg>
-                            </div>
+                        <div class="sub-num-wrap">
                             <span id="sub-finish-qty" class="sub-big-num">0</span>
-                            <span class="sub-pcs-inline">pcs</span>
                         </div>
-                        <div class="sub-identity-line">
-                            <span class="sub-title-text">Total Loading Finish</span>
-                            <span id="sub-finish-batch" class="sub-batch-text">0 batch</span>
+                        <div class="sub-side-identity">
+                            <div class="sub-side-top">
+                                <div class="sub-icon-box">
+                                    <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                                        <line x1="4" y1="22" x2="4" y2="15"/>
+                                    </svg>
+                                </div>
+                                <span class="sub-title-text">Loading Finish</span>
+                            </div>
+                            <span id="sub-finish-batch" class="sub-batch-text">pcs • 0 batch</span>
                         </div>
                     </div>
                 </div>
@@ -1051,7 +1108,7 @@
 
         <!-- ==================== BAWAH: LOG AKTIVITAS CONTINUOUS SCROLL ==================== -->
         <div class="section-heading">
-            <span>Log Aktivitas Tracking Progress </span>
+            <span>Log Aktivitas Tracking Progress, Jam Selesai &amp; PIC</span>
             <span id="table-row-counter" class="hint">0 Data Ditampilkan</span>
         </div>
 
@@ -1189,6 +1246,20 @@
                 return [];
             }
 
+            function setBigNumber(elId, value) {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const formatted = Number(value || 0).toLocaleString('id-ID');
+                el.textContent = formatted;
+                const len = formatted.length;
+                el.classList.remove('num-3d', 'num-4d');
+                if (len >= 5) {
+                    el.classList.add('num-4d');
+                } else if (len >= 3) {
+                    el.classList.add('num-3d');
+                }
+            }
+
             function formatNowWib() {
                 const now = new Date();
                 const p = (n) => String(n).padStart(2, '0');
@@ -1315,17 +1386,17 @@
                 const finishQty = trackingFinish.reduce((s, i) => s + (Number(i.qty) || 0), 0);
                 const repairQty = trackingRepair.reduce((s, i) => s + (Number(i.qty) || 0), 0);
 
-                document.getElementById('kpi-new-qty').textContent = newQty.toLocaleString('id-ID');
-                document.getElementById('kpi-new-identity').textContent = `NEW GRINDING • ${newGrindItems.length} Item`;
+                setBigNumber('kpi-new-qty', newQty);
+                document.getElementById('kpi-new-identity').textContent = `pcs • ${newGrindItems.length} Item`;
 
-                document.getElementById('kpi-re-qty').textContent = reQty.toLocaleString('id-ID');
-                document.getElementById('kpi-re-identity').textContent = `RE GRINDING • ${reGrindItems.length} Item`;
+                setBigNumber('kpi-re-qty', reQty);
+                document.getElementById('kpi-re-identity').textContent = `pcs • ${reGrindItems.length} Item`;
 
-                document.getElementById('kpi-finish-qty').textContent = finishQty.toLocaleString('id-ID');
-                document.getElementById('kpi-finish-identity').textContent = `SELESAI • ${trackingFinish.length} Item`;
+                setBigNumber('kpi-finish-qty', finishQty);
+                document.getElementById('kpi-finish-identity').textContent = `pcs • ${trackingFinish.length} Item`;
 
-                document.getElementById('kpi-repair-qty').textContent = repairQty.toLocaleString('id-ID');
-                document.getElementById('kpi-repair-identity').textContent = `REPAIR • ${trackingRepair.length} Item`;
+                setBigNumber('kpi-repair-qty', repairQty);
+                document.getElementById('kpi-repair-identity').textContent = `pcs • ${trackingRepair.length} Item`;
 
                 const resolved = buildResolvedActiveRows(trackingActive);
                 resolvedActiveRows = resolved.rows;
@@ -1351,23 +1422,23 @@
                 const stZoller = sumByStage('FINAL INSPECTION ZOLLER');
                 const stDelivery = sumByStage('DELIVERY AEROLAP COATING');
 
-                document.getElementById('sub-prepare-qty').textContent = stPrepare.qty.toLocaleString('id-ID');
-                document.getElementById('sub-prepare-batch').textContent = `${stPrepare.count} batch`;
+                setBigNumber('sub-prepare-qty', stPrepare.qty);
+                document.getElementById('sub-prepare-batch').textContent = `pcs • ${stPrepare.count} batch`;
 
-                document.getElementById('sub-cnc-qty').textContent = stCnc.qty.toLocaleString('id-ID');
-                document.getElementById('sub-cnc-batch').textContent = `${stCnc.count} batch`;
+                setBigNumber('sub-cnc-qty', stCnc.qty);
+                document.getElementById('sub-cnc-batch').textContent = `pcs • ${stCnc.count} batch`;
 
-                document.getElementById('sub-dinolite-qty').textContent = stDinolite.qty.toLocaleString('id-ID');
-                document.getElementById('sub-dinolite-batch').textContent = `${stDinolite.count} batch`;
+                setBigNumber('sub-dinolite-qty', stDinolite.qty);
+                document.getElementById('sub-dinolite-batch').textContent = `pcs • ${stDinolite.count} batch`;
 
-                document.getElementById('sub-zoller-qty').textContent = stZoller.qty.toLocaleString('id-ID');
-                document.getElementById('sub-zoller-batch').textContent = `${stZoller.count} batch`;
+                setBigNumber('sub-zoller-qty', stZoller.qty);
+                document.getElementById('sub-zoller-batch').textContent = `pcs • ${stZoller.count} batch`;
 
-                document.getElementById('sub-delivery-qty').textContent = stDelivery.qty.toLocaleString('id-ID');
-                document.getElementById('sub-delivery-batch').textContent = `${stDelivery.count} batch`;
+                setBigNumber('sub-delivery-qty', stDelivery.qty);
+                document.getElementById('sub-delivery-batch').textContent = `pcs • ${stDelivery.count} batch`;
 
-                document.getElementById('sub-finish-qty').textContent = finishQty.toLocaleString('id-ID');
-                document.getElementById('sub-finish-batch').textContent = `${trackingFinish.length} batch`;
+                setBigNumber('sub-finish-qty', finishQty);
+                document.getElementById('sub-finish-batch').textContent = `pcs • ${trackingFinish.length} batch`;
 
                 renderActivityTable();
 
