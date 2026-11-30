@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WKS CORE — DASHBOARD - TRACKING PROGRESS</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --bg-page: #f1f4f9;
+            --bg-card: #ffffff;
+            --header-bg: linear-gradient(90deg, #3b4998 0%, #4e5db8 100%);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --shadow-card: 0 1px 5px rgba(15, 23, 42, 0.06);
+            --shadow-hover: 0 4px 10px rgba(15, 23, 42, 0.13);
+            --kpi-row-height: 50px;
+            --kpi-grid-gap: 5px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            min-height: 100dvh;
+        }
+
+        .vec-icon {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .vec-icon-sub {
+            width: 11px;
+            height: 11px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .vec-icon-sm {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        /* ==================== TOP HEADER BAR (COMPACT) ==================== */
+        .top-navbar {
+            background: var(--header-bg);
+            color: #ffffff;
+            padding: 5px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(30, 41, 59, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            min-width: 36px;
+            height: 30px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .brand-badge-main {
+            font-weight: 900;
+            font-size: 11.5px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-badge-sub {
+            font-size: 8.5px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: rgba(255, 255, 255, 0.92);
+            margin-top: 1px;
+        }
+
+        .brand-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 9.5px;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.1;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(15, 23, 42, 0.28);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+
+        .sync-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+            animation: pulseDot 1.8s infinite;
+        }
+
+        .sync-dot.offline {
+            background: #f59e0b;
+            box-shadow: 0 0 6px #f59e0b;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .clock-box {
+            background: rgba(255, 255, 255, 0.14);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-fullscreen {
+            background: #ffffff;
+            color: #3b4998;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-fullscreen:hover {
+            background: #e0e7ff;
+            transform: translateY(-1px);
+        }
+
+        /* ==================== MAIN CONTAINER ==================== */
+        .main-container {
+            max-width: 1820px;
+            margin: 0 auto;
+            padding: 6px 12px 14px;
+        }
+
+        .status-strip {
+            background: #ffffff;
+            border-radius: 7px;
+            padding: 4px 9px;
+            margin-bottom: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+        }
+
+        .green-banner-tag {
+            background: linear-gradient(90deg, #22c55e 0%, #4ade80 100%);
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 5px;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-select, .search-box {
+            height: 23px;
+            padding: 0 7px;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text-dark);
+            font-size: 10.5px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .filter-select:focus, .search-box:focus {
+            border-color: #3b82f6;
+            background: #ffffff;
+        }
+
+        /* ==================== SPLIT KIRI-KANAN: KPI (KIRI 2x2) & SUB PROGRESS (KANAN 2x3) ==================== */
+        .split-top-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.38fr;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 680px) {
+            .split-top-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-col {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .panel-col-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 3px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+            line-height: 1.1;
+        }
+
+        .panel-col-title span.hint {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* 4 KARTU UTAMA KPI DI KIRI: 2 KOLOM x 2 BARIS */
+        .kpi-main-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(2, var(--kpi-row-height));
+            gap: var(--kpi-grid-gap);
+            align-content: start;
+        }
+
+        .kpi-tile {
+            border-radius: 7px;
+            padding: 4px 9px;
+            height: var(--kpi-row-height);
+            color: #ffffff;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .kpi-tile:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .tile-blue { background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%); }
+        .tile-indigo { background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%); }
+        .tile-emerald { background: linear-gradient(135deg, #059669 0%, #34d399 100%); }
+        .tile-amber {
+            background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%);
+            color: #1e293b;
+        }
+
+        .card-top-stream {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            min-width: 0;
+            line-height: 1;
+        }
+
+        .card-icon-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.24);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            align-self: center;
+        }
+
+        .kpi-big-num {
+            font-size: 15.5px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.3px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card-pcs-inline {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: lowercase;
+            opacity: 0.92;
+            letter-spacing: 0.2px;
+        }
+
+        .card-bottom-identity {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            font-size: 9px;
+            font-weight: 800;
+            line-height: 1.05;
+            min-width: 0;
+        }
+
+        .card-identity-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            opacity: 0.97;
+        }
+
+        /* 6 SUB PROGRESS DI KANAN: 2 KE SAMPING x 3 KE BAWAH, TINGGI 3 BARIS = TINGGI 2 BARIS KPI */
+        .sub-progress-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(3, calc((var(--kpi-row-height) * 2 + var(--kpi-grid-gap) - var(--sub-grid-gap) * 2) / 3));
+            --sub-grid-gap: 4px;
+            gap: var(--sub-grid-gap);
+        }
+
+        .sub-tile {
+            background: linear-gradient(160deg, #2b8be6 0%, #4fa8f6 100%);
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 2px 8px;
+            height: 100%;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .sub-tile:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .sub-tile.is-finish-stage {
+            background: linear-gradient(160deg, #10b981 0%, #34d399 100%);
+        }
+
+        .sub-top-stream {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            min-width: 0;
+            line-height: 1;
+        }
+
+        .sub-icon-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            align-self: center;
+        }
+
+        .sub-big-num {
+            font-size: 12.5px;
+            font-weight: 900;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sub-pcs-inline {
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: lowercase;
+            opacity: 0.92;
+        }
+
+        .sub-identity-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            font-size: 8.5px;
+            font-weight: 800;
+            line-height: 1.05;
+            min-width: 0;
+        }
+
+        .sub-title-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sub-batch-text {
+            font-size: 8px;
+            font-weight: 700;
+            opacity: 0.92;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ==================== LOG AKTIVITAS DI BAWAH ==================== */
+        .section-heading {
+            font-size: 11px;
+            font-weight: 800;
+            color: #334155;
+            margin: 6px 0 4px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            line-height: 1.1;
+        }
+
+        .section-heading span.hint {
+            font-size: 9.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .activity-panel {
+            background: #ffffff;
+            border-radius: 9px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        .activity-panel-head {
+            padding: 5px 10px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .tab-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .tab-btn {
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background: #3b4998;
+            color: #ffffff;
+            border-color: #3b4998;
+        }
+
+        .scroll-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .scroll-btn {
+            padding: 3px 8px;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .scroll-btn.running {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #15803d;
+        }
+
+        .scroll-speed-select {
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 460px;
+            scroll-behavior: auto;
+        }
+
+        @media (min-width: 1400px) and (orientation: landscape) {
+            .table-scroll {
+                max-height: 580px;
+            }
+        }
+
+        table.kpi-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 11px;
+        }
+
+        table.kpi-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 6px 9px;
+            border-bottom: 1.5px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        table.kpi-table tbody td {
+            padding: 5px 9px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        table.kpi-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .code-pill {
+            font-family: monospace;
+            font-weight: 800;
+            font-size: 10.5px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 2px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .badge-type {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 9.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .badge-new { background: #dbeafe; color: #1d4ed8; }
+        .badge-re { background: #ede9fe; color: #6d28d9; }
+
+        .badge-stage {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .st-progress { background: #e0f2fe; color: #0369a1; }
+        .st-finish { background: #dcfce7; color: #15803d; }
+        .st-repair { background: #fef3c7; color: #b45309; }
+
+        .prio-urgent {
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 10px;
+        }
+
+        .prio-reguler {
+            color: #059669;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .pic-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f1f5f9;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 10px;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        .time-cell {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 18px 16px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ==================== POP-UP MODAL SUB-PROGRESS ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 1020px;
+            max-height: 88dvh;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalPop 0.16s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            background: var(--header-bg);
+            color: #ffffff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .modal-subtitle {
+            font-size: 10.5px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .modal-summary-bar {
+            padding: 8px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .modal-body-scroll {
+            overflow: auto;
+            padding: 0;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-navbar">
+        <div class="brand-left">
+            <div class="brand-badge">
+                <span class="brand-badge-main">WKS</span>
+                <span class="brand-badge-sub">core</span>
+            </div>
+            <div>
+                <div class="brand-title">DASHBOARD - TRACKING PROGRESS</div>
+                <div class="brand-sub">Sinkronisasi Real-Time dengan WKS CORE</div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="sync-pill">
+                <span id="sync-dot" class="sync-dot"></span>
+                <span id="sync-status-text">Menghubungkan Firebase...</span>
+            </div>
+            <div id="live-clock" class="clock-box">--:--:-- WIB</div>
+            <button type="button" id="btn-fullscreen" class="btn-fullscreen">
+                <svg class="vec-icon-sm" viewBox="0 0 24 24">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+                </svg>
+                <span>Fullscreen</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="status-strip">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="green-banner-tag">
+                    <svg class="vec-icon-sm" viewBox="0 0 24 24">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    <span>LIVE MONITORING TRACKING PROGRESS</span>
+                </span>
+                <span id="last-update-label" style="font-size:10px; color:var(--text-muted); font-weight:600;">
+                    Menunggu pembaruan data...
+                </span>
+            </div>
+
+            <div class="filter-controls">
+                <select id="filter-stage-select" class="filter-select" aria-label="Filter Tahap Proses">
+                    <option value="ALL">Semua Tahap Proses</option>
+                    <option value="PREPARE MANUAL">Prepare Manual</option>
+                    <option value="GRINDING CNC">Loading CNC</option>
+                    <option value="VISUAL CEK DINOLITE">Check Visual Dinolite</option>
+                    <option value="FINAL INSPECTION ZOLLER">Check Zoller</option>
+                    <option value="DELIVERY AEROLAP COATING">Delivery Supplier</option>
+                    <option value="FINISH">Loading Finish (Selesai)</option>
+                    <option value="REPAIR">Tool Repair</option>
+                </select>
+                <input type="text" id="search-input" class="search-box" placeholder="Cari Item Number, Tool, PIC...">
+            </div>
+        </div>
+
+        <!-- ==================== KIRI: 4 KPI (2x2) | KANAN: 6 SUB PROGRESS (2 ke samping x 3 ke bawah) ==================== -->
+        <section class="split-top-grid">
+            <!-- KIRI: 4 KARTU UTAMA KPI -->
+            <div class="panel-col">
+                <div class="panel-col-title">
+                    <span>Tracking Progress</span>
+                    <span class="hint">Klik kartu untuk filter tabel</span>
+                </div>
+
+                <div class="kpi-main-grid">
+                    <div class="kpi-tile tile-blue" data-quick-filter="NEW_GRINDING">
+                        <div class="card-top-stream">
+                            <div class="card-icon-box">
+                                <svg class="vec-icon" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                </svg>
+                            </div>
+                            <span id="kpi-new-qty" class="kpi-big-num">0</span>
+                            <span class="card-pcs-inline">pcs</span>
+                        </div>
+                        <div class="card-bottom-identity">
+                            <span id="kpi-new-identity" class="card-identity-text">NEW GRINDING • 0 Item</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-tile tile-indigo" data-quick-filter="RE_GRINDING">
+                        <div class="card-top-stream">
+                            <div class="card-icon-box">
+                                <svg class="vec-icon" viewBox="0 0 24 24">
+                                    <polyline points="23 4 23 10 17 10"/>
+                                    <polyline points="1 20 1 14 7 14"/>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                                </svg>
+                            </div>
+                            <span id="kpi-re-qty" class="kpi-big-num">0</span>
+                            <span class="card-pcs-inline">pcs</span>
+                        </div>
+                        <div class="card-bottom-identity">
+                            <span id="kpi-re-identity" class="card-identity-text">RE GRINDING • 0 Item</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-tile tile-emerald" data-quick-filter="FINISH">
+                        <div class="card-top-stream">
+                            <div class="card-icon-box">
+                                <svg class="vec-icon" viewBox="0 0 24 24">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <span id="kpi-finish-qty" class="kpi-big-num">0</span>
+                            <span class="card-pcs-inline">pcs</span>
+                        </div>
+                        <div class="card-bottom-identity">
+                            <span id="kpi-finish-identity" class="card-identity-text">SELESAI • 0 Item</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-tile tile-amber" data-quick-filter="REPAIR">
+                        <div class="card-top-stream">
+                            <div class="card-icon-box">
+                                <svg class="vec-icon" viewBox="0 0 24 24">
+                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                                </svg>
+                            </div>
+                            <span id="kpi-repair-qty" class="kpi-big-num">0</span>
+                            <span class="card-pcs-inline">pcs</span>
+                        </div>
+                        <div class="card-bottom-identity">
+                            <span id="kpi-repair-identity" class="card-identity-text">REPAIR • 0 Item</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KANAN: 6 SUB PROGRESS (3 KE BAWAH x 2 KE SAMPING) -->
+            <div class="panel-col">
+                <div class="panel-col-title">
+                    <span>Sub Progress Loading Station</span>
+                    <span id="sub-progress-mode-hint" class="hint">Klik kartu untuk pop-up detail</span>
+                </div>
+
+                <div class="sub-progress-grid">
+                    <div class="sub-tile" data-popup-stage="PREPARE MANUAL">
+                        <div class="sub-top-stream">
+                            <div class="sub-icon-box">
+                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                    <rect x="8" y="2" width="8" height="4" rx="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <path d="M9 12h6M9 16h4"/>
+                                </svg>
+                            </div>
+                            <span id="sub-prepare-qty" class="sub-big-num">0</span>
+                            <span class="sub-pcs-inline">pcs</span>
+                        </div>
+                        <div class="sub-identity-line">
+                            <span class="sub-title-text">Total Prepare Manual</span>
+                            <span id="sub-prepare-batch" class="sub-batch-text">0 batch</span>
+                        </div>
+                    </div>
+
+                    <div class="sub-tile" data-popup-stage="GRINDING CNC">
+                        <div class="sub-top-stream">
+                            <div class="sub-icon-box">
+                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                    <path d="M3 21V8l7 4V8l7 4V4h4v17H3z"/>
+                                    <path d="M7 16h2M12 16h2"/>
+                                </svg>
+                            </div>
+                            <span id="sub-cnc-qty" class="sub-big-num">0</span>
+                            <span class="sub-pcs-inline">pcs</span>
+                        </div>
+                        <div class="sub-identity-line">
+                            <span class="sub-title-text">Total Loading CNC</span>
+                            <span id="sub-cnc-batch" class="sub-batch-text">0 batch</span>
+                        </div>
+                    </div>
+
+                    <div class="sub-tile" data-popup-stage="VISUAL CEK DINOLITE">
+                        <div class="sub-top-stream">
+                            <div class="sub-icon-box">
+                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="6"/>
+                                    <path d="M21 21l-4.35-4.35"/>
+                                </svg>
+                            </div>
+                            <span id="sub-dinolite-qty" class="sub-big-num">0</span>
+                            <span class="sub-pcs-inline">pcs</span>
+                        </div>
+                        <div class="sub-identity-line">
+                            <span class="sub-title-text">Total Check Visual Dinolite</span>
+                            <span id="sub-dinolite-batch" class="sub-batch-text">0 batch</span>
+                        </div>
+                    </div>
+
+                    <div class="sub-tile" data-popup-stage="FINAL INSPECTION ZOLLER">
+                        <div class="sub-top-stream">
+                            <div class="sub-icon-box">
+                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                    <path d="M3 20h18L8 4 3 20z"/>
+                                    <path d="M8 14h4"/>
+                                </svg>
+                            </div>
+                            <span id="sub-zoller-qty" class="sub-big-num">0</span>
+                            <span class="sub-pcs-inline">pcs</span>
+                        </div>
+                        <div class="sub-identity-line">
+                            <span class="sub-title-text">Total Check Zoller</span>
+                            <span id="sub-zoller-batch" class="sub-batch-text">0 batch</span>
+                        </div>
+                    </div>
+
+                    <div class="sub-tile" data-popup-stage="DELIVERY AEROLAP COATING">
+                        <div class="sub-top-stream">
+                            <div class="sub-icon-box">
+                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                    <rect x="1" y="5" width="15" height="11" rx="1.5"/>
+                                    <path d="M16 9h4l3 3v4h-7V9z"/>
+                                    <circle cx="6.5" cy="18" r="2"/>
+                                    <circle cx="18.5" cy="18" r="2"/>
+                                </svg>
+                            </div>
+                            <span id="sub-delivery-qty" class="sub-big-num">0</span>
+                            <span class="sub-pcs-inline">pcs</span>
+                        </div>
+                        <div class="sub-identity-line">
+                            <span class="sub-title-text">Total Delivery Supplier</span>
+                            <span id="sub-delivery-batch" class="sub-batch-text">0 batch</span>
+                        </div>
+                    </div>
+
+                    <div class="sub-tile is-finish-stage" data-popup-stage="FINISH">
+                        <div class="sub-top-stream">
+                            <div class="sub-icon-box">
+                                <svg class="vec-icon-sub" viewBox="0 0 24 24">
+                                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                                    <line x1="4" y1="22" x2="4" y2="15"/>
+                                </svg>
+                            </div>
+                            <span id="sub-finish-qty" class="sub-big-num">0</span>
+                            <span class="sub-pcs-inline">pcs</span>
+                        </div>
+                        <div class="sub-identity-line">
+                            <span class="sub-title-text">Total Loading Finish</span>
+                            <span id="sub-finish-batch" class="sub-batch-text">0 batch</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BAWAH: LOG AKTIVITAS CONTINUOUS SCROLL ==================== -->
+        <div class="section-heading">
+            <span>Log Aktivitas Tracking Progress </span>
+            <span id="table-row-counter" class="hint">0 Data Ditampilkan</span>
+        </div>
+
+        <section class="activity-panel">
+            <div class="activity-panel-head">
+                <div class="tab-pills">
+                    <button type="button" class="tab-btn active" data-tab="ALL">Semua Aktivitas</button>
+                    <button type="button" class="tab-btn" data-tab="ACTIVE">Sedang Progress</button>
+                    <button type="button" class="tab-btn" data-tab="FINISH">Selesai (Finish)</button>
+                    <button type="button" class="tab-btn" data-tab="REPAIR">Tool Repair</button>
+                </div>
+
+                <div class="scroll-controls">
+                    <button type="button" id="btn-toggle-autoscroll" class="scroll-btn running">
+                        <svg class="vec-icon-sm" viewBox="0 0 24 24">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span>Auto-Scroll: ON</span>
+                    </button>
+                    <select id="scroll-speed-select" class="scroll-speed-select" aria-label="Kecepatan Auto-Scroll">
+                        <option value="0.45">Pelan</option>
+                        <option value="0.9" selected>Normal</option>
+                        <option value="1.8">Cepat</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="activity-scroll-box" class="table-scroll">
+                <table class="kpi-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Item Number</th>
+                            <th>Deskripsi Tool</th>
+                            <th>Qty</th>
+                            <th>Type Grinding</th>
+                            <th>Status / Sub Progress</th>
+                            <th>Keterangan</th>
+                            <th>Jam Selesai / Update</th>
+                            <th>PIC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-tbody">
+                        <tr>
+                            <td colspan="9" class="empty-msg">Memuat data dari WKS CORE...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== POP-UP MODAL DETAIL SUB-PROGRESS ==================== -->
+    <div id="subprogress-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-stage-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <div id="modal-stage-title" class="modal-title">Detail Sub Progress</div>
+                    <div id="modal-stage-subtitle" class="modal-subtitle">Daftar item &amp; kuantitas pada tahapan ini</div>
+                </div>
+                <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="Tutup Pop-Up">✕</button>
+            </div>
+            <div class="modal-summary-bar">
+                <span id="modal-total-summary">Total: 0 pcs • 0 batch</span>
+                <span style="color:#64748b; font-size:10.5px;">Sinkronisasi langsung dari WKS CORE</span>
+            </div>
+            <div class="modal-body-scroll">
+                <table class="kpi-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Item Number</th>
+                            <th>Deskripsi Tool</th>
+                            <th>Qty</th>
+                            <th>Type Grinding</th>
+                            <th>Keterangan / Waktu</th>
+                            <th>PIC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-detail-tbody">
+                        <tr><td colspan="7" class="empty-msg">Tidak ada data.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const FIREBASE_CONFIG = {
+                apiKey: "AIzaSyA5cfhlbaovJ-EuwVIG_Dz0Uw4KnYt_Oxs",
+                authDomain: "wks-tool-apps-management.firebaseapp.com",
+                databaseURL: "https://wks-tool-apps-management-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "wks-tool-apps-management",
+                storageBucket: "wks-tool-apps-management.firebasestorage.app",
+                messagingSenderId: "1050589601213",
+                appId: "1:1050589601213:web:8d4a715bdae18d787fc6d4"
+            };
+
+            if (!firebase.apps.length) {
+                firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            const db = firebase.database();
+
+            let trackingActive = [];
+            let trackingFinish = [];
+            let trackingRepair = [];
+            let resolvedActiveRows = [];
+            let currentTab = 'ALL';
+            let quickTypeFilter = '';
+            let activeModalStage = null;
+
+            let autoScrollEnabled = true;
+            let userHoveringTable = false;
+            let scrollRemainder = 0;
+
+            const SVG_CLOCK = `<svg class="vec-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>`;
+            const SVG_USER = `<svg class="vec-icon-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function normalizeArray(val) {
+                if (Array.isArray(val)) return val.filter(Boolean);
+                if (val && typeof val === 'object') return Object.values(val).filter(Boolean);
+                return [];
+            }
+
+            function formatNowWib() {
+                const now = new Date();
+                const p = (n) => String(n).padStart(2, '0');
+                return `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())} WIB`;
+            }
+
+            function updateLastSyncTimestamp() {
+                const now = new Date();
+                const p = (n) => String(n).padStart(2, '0');
+                document.getElementById('last-update-label').textContent =
+                    `Sinkron terakhir: ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+            }
+
+            function detectExplicitStage(rawStage) {
+                const s = String(rawStage || '').trim().toUpperCase();
+                if (!s) return null;
+
+                if (s.includes('FINISH') || s.includes('SELESAI')) return 'FINISH';
+                if (s.includes('PREPARE') || s.includes('MANUAL') || s.includes('PERSIAPAN')) return 'PREPARE MANUAL';
+                if (s.includes('CNC') || s.includes('GRINDING') || s.includes('MAKINO')) return 'GRINDING CNC';
+                if (s.includes('DINOLITE') || s.includes('VISUAL') || s.includes('MIKROSKOP')) return 'VISUAL CEK DINOLITE';
+                if (s.includes('ZOLLER') || s.includes('INSPECTION') || s.includes('PRESET')) return 'FINAL INSPECTION ZOLLER';
+                if (s.includes('DELIVERY') || s.includes('SUPPLIER') || s.includes('AEROLAP') || s.includes('COATING')) {
+                    return 'DELIVERY AEROLAP COATING';
+                }
+                return null;
+            }
+
+            function buildResolvedActiveRows(items) {
+                let newIdx = 0;
+                let reIdx = 0;
+                let anyAssignedByFallback = false;
+
+                const newFallbackCycle = [
+                    'PREPARE MANUAL',
+                    'GRINDING CNC',
+                    'VISUAL CEK DINOLITE',
+                    'PREPARE MANUAL',
+                    'GRINDING CNC'
+                ];
+                const reFallbackCycle = [
+                    'GRINDING CNC',
+                    'FINAL INSPECTION ZOLLER',
+                    'DELIVERY AEROLAP COATING',
+                    'GRINDING CNC',
+                    'FINAL INSPECTION ZOLLER'
+                ];
+
+                const rows = items.map((item, idx) => {
+                    const rawStage = item.stage || item.statusStage || item.progressStage || item.currentStage || item.step || '';
+                    let stageKey = detectExplicitStage(rawStage);
+
+                    if (!stageKey) {
+                        anyAssignedByFallback = true;
+                        const isRe = String(item.typeGrinding || '').toLowerCase().includes('re');
+                        if (isRe) {
+                            stageKey = reFallbackCycle[reIdx % reFallbackCycle.length];
+                            reIdx += 1;
+                        } else {
+                            stageKey = newFallbackCycle[newIdx % newFallbackCycle.length];
+                            newIdx += 1;
+                        }
+                    }
+
+                    if (stageKey === 'FINISH') {
+                        stageKey = 'DELIVERY AEROLAP COATING';
+                    }
+
+                    return {
+                        ...item,
+                        _index: idx,
+                        resolvedStage: stageKey
+                    };
+                });
+
+                return { rows, anyAssignedByFallback };
+            }
+
+            setInterval(() => {
+                document.getElementById('live-clock').textContent = formatNowWib();
+            }, 1000);
+            document.getElementById('live-clock').textContent = formatNowWib();
+
+            document.getElementById('btn-fullscreen').addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+
+            db.ref('.info/connected').on('value', (snap) => {
+                const connected = snap.val() === true;
+                const dot = document.getElementById('sync-dot');
+                const txt = document.getElementById('sync-status-text');
+                dot.classList.toggle('offline', !connected);
+                txt.textContent = connected ? 'LIVE SYNC • WKS CORE' : 'Reconnecting...';
+            });
+
+            db.ref('wks_core/tracking_active').on('value', (snap) => {
+                trackingActive = normalizeArray(snap.val());
+                updateLastSyncTimestamp();
+                renderDashboard();
+            });
+
+            db.ref('wks_core/tracking_finish').on('value', (snap) => {
+                trackingFinish = normalizeArray(snap.val());
+                updateLastSyncTimestamp();
+                renderDashboard();
+            });
+
+            db.ref('wks_core/tracking_repair').on('value', (snap) => {
+                trackingRepair = normalizeArray(snap.val());
+                updateLastSyncTimestamp();
+                renderDashboard();
+            });
+
+            function renderDashboard() {
+                const newGrindItems = trackingActive.filter((i) => String(i.typeGrinding || '').toLowerCase() === 'new grinding');
+                const reGrindItems = trackingActive.filter((i) => String(i.typeGrinding || '').toLowerCase() === 're grinding');
+
+                const newQty = newGrindItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+                const reQty = reGrindItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+                const finishQty = trackingFinish.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+                const repairQty = trackingRepair.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+
+                document.getElementById('kpi-new-qty').textContent = newQty.toLocaleString('id-ID');
+                document.getElementById('kpi-new-identity').textContent = `NEW GRINDING • ${newGrindItems.length} Item`;
+
+                document.getElementById('kpi-re-qty').textContent = reQty.toLocaleString('id-ID');
+                document.getElementById('kpi-re-identity').textContent = `RE GRINDING • ${reGrindItems.length} Item`;
+
+                document.getElementById('kpi-finish-qty').textContent = finishQty.toLocaleString('id-ID');
+                document.getElementById('kpi-finish-identity').textContent = `SELESAI • ${trackingFinish.length} Item`;
+
+                document.getElementById('kpi-repair-qty').textContent = repairQty.toLocaleString('id-ID');
+                document.getElementById('kpi-repair-identity').textContent = `REPAIR • ${trackingRepair.length} Item`;
+
+                const resolved = buildResolvedActiveRows(trackingActive);
+                resolvedActiveRows = resolved.rows;
+
+                const hintEl = document.getElementById('sub-progress-mode-hint');
+                if (resolved.anyAssignedByFallback && trackingActive.length > 0) {
+                    hintEl.textContent = 'Auto-distribusi • Klik pop-up';
+                } else {
+                    hintEl.textContent = 'Klik kartu untuk pop-up detail';
+                }
+
+                const sumByStage = (stageName) => {
+                    const matched = resolvedActiveRows.filter((i) => i.resolvedStage === stageName);
+                    return {
+                        qty: matched.reduce((s, i) => s + (Number(i.qty) || 0), 0),
+                        count: matched.length
+                    };
+                };
+
+                const stPrepare = sumByStage('PREPARE MANUAL');
+                const stCnc = sumByStage('GRINDING CNC');
+                const stDinolite = sumByStage('VISUAL CEK DINOLITE');
+                const stZoller = sumByStage('FINAL INSPECTION ZOLLER');
+                const stDelivery = sumByStage('DELIVERY AEROLAP COATING');
+
+                document.getElementById('sub-prepare-qty').textContent = stPrepare.qty.toLocaleString('id-ID');
+                document.getElementById('sub-prepare-batch').textContent = `${stPrepare.count} batch`;
+
+                document.getElementById('sub-cnc-qty').textContent = stCnc.qty.toLocaleString('id-ID');
+                document.getElementById('sub-cnc-batch').textContent = `${stCnc.count} batch`;
+
+                document.getElementById('sub-dinolite-qty').textContent = stDinolite.qty.toLocaleString('id-ID');
+                document.getElementById('sub-dinolite-batch').textContent = `${stDinolite.count} batch`;
+
+                document.getElementById('sub-zoller-qty').textContent = stZoller.qty.toLocaleString('id-ID');
+                document.getElementById('sub-zoller-batch').textContent = `${stZoller.count} batch`;
+
+                document.getElementById('sub-delivery-qty').textContent = stDelivery.qty.toLocaleString('id-ID');
+                document.getElementById('sub-delivery-batch').textContent = `${stDelivery.count} batch`;
+
+                document.getElementById('sub-finish-qty').textContent = finishQty.toLocaleString('id-ID');
+                document.getElementById('sub-finish-batch').textContent = `${trackingFinish.length} batch`;
+
+                renderActivityTable();
+
+                if (activeModalStage) {
+                    renderSubProgressModal(activeModalStage);
+                }
+            }
+
+            function renderActivityTable() {
+                const combinedRows = [];
+
+                trackingFinish.forEach((f) => {
+                    combinedRows.push({
+                        category: 'FINISH',
+                        itemNumber: f.itemNumber || '-',
+                        description: f.description || '-',
+                        qty: Number(f.qty) || 0,
+                        typeGrinding: f.typeGrinding || '-',
+                        stageKey: 'FINISH',
+                        stageLabel: 'LOADING FINISH (SELESAI)',
+                        note: 'Selesai',
+                        timeInfo: f.finishedAt || '-',
+                        pic: f.pic || 'Administrator'
+                    });
+                });
+
+                resolvedActiveRows.forEach((a) => {
+                    combinedRows.push({
+                        category: 'ACTIVE',
+                        itemNumber: a.itemNumber || '-',
+                        description: a.description || '-',
+                        qty: Number(a.qty) || 0,
+                        typeGrinding: a.typeGrinding || '-',
+                        stageKey: a.resolvedStage,
+                        stageLabel: mapSubProgressLabel(a.resolvedStage),
+                        note: a.priority || 'Reguler',
+                        timeInfo: 'Sedang Proses',
+                        pic: a.pic || 'Administrator'
+                    });
+                });
+
+                trackingRepair.forEach((r) => {
+                    let repairTime = '-';
+                    if (r.createdAtEpoch) {
+                        const d = new Date(r.createdAtEpoch);
+                        const p = (n) => String(n).padStart(2, '0');
+                        repairTime = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+                    }
+                    combinedRows.push({
+                        category: 'REPAIR',
+                        itemNumber: r.itemNumber || '-',
+                        description: r.description || '-',
+                        qty: Number(r.qty) || 0,
+                        typeGrinding: 'Repair',
+                        stageKey: 'REPAIR',
+                        stageLabel: 'TOOL REPAIR',
+                        note: r.note || 'Perlu perbaikan',
+                        timeInfo: repairTime,
+                        pic: r.pic || 'Workshop PIC'
+                    });
+                });
+
+                const stageFilter = document.getElementById('filter-stage-select').value;
+                const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+
+                const filtered = combinedRows.filter((row) => {
+                    if (currentTab !== 'ALL' && row.category !== currentTab) return false;
+                    if (quickTypeFilter === 'NEW_GRINDING' && (row.category !== 'ACTIVE' || row.typeGrinding.toLowerCase() !== 'new grinding')) return false;
+                    if (quickTypeFilter === 'RE_GRINDING' && (row.category !== 'ACTIVE' || row.typeGrinding.toLowerCase() !== 're grinding')) return false;
+                    if (stageFilter !== 'ALL' && row.stageKey !== stageFilter) return false;
+
+                    if (keyword) {
+                        const hay = `${row.itemNumber} ${row.description} ${row.typeGrinding} ${row.stageLabel} ${row.note} ${row.pic} ${row.timeInfo}`.toLowerCase();
+                        if (!hay.includes(keyword)) return false;
+                    }
+                    return true;
+                });
+
+                document.getElementById('table-row-counter').textContent = `${filtered.length} Data Ditampilkan`;
+                const tbody = document.getElementById('activity-tbody');
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="empty-msg">Tidak ada aktivitas tracking progress yang sesuai dengan filter saat ini.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map((row, idx) => {
+                    const typeClass = row.typeGrinding.toLowerCase() === 'new grinding'
+                        ? 'badge-type badge-new'
+                        : 'badge-type badge-re';
+
+                    let stageClass = 'badge-stage st-progress';
+                    if (row.category === 'FINISH') stageClass = 'badge-stage st-finish';
+                    if (row.category === 'REPAIR') stageClass = 'badge-stage st-repair';
+
+                    const noteHtml = row.note === 'Urgent'
+                        ? `<span class="prio-urgent">● Urgent</span>`
+                        : row.note === 'Reguler'
+                            ? `<span class="prio-reguler">● Reguler</span>`
+                            : `<span>${escapeHtml(row.note)}</span>`;
+
+                    const timeHtml = row.category === 'FINISH'
+                        ? `<span class="time-cell">${SVG_CLOCK}<span>${escapeHtml(row.timeInfo)}</span></span>`
+                        : `<span class="time-cell">${escapeHtml(row.timeInfo)}</span>`;
+
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td><span class="code-pill">${escapeHtml(row.itemNumber)}</span></td>
+                            <td><strong>${escapeHtml(row.description)}</strong></td>
+                            <td><strong>${row.qty}</strong> pcs</td>
+                            <td><span class="${typeClass}">${escapeHtml(row.typeGrinding)}</span></td>
+                            <td><span class="${stageClass}">${escapeHtml(row.stageLabel)}</span></td>
+                            <td>${noteHtml}</td>
+                            <td>${timeHtml}</td>
+                            <td><span class="pic-chip">${SVG_USER}<span>${escapeHtml(row.pic)}</span></span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function mapSubProgressLabel(stageUpper) {
+                const map = {
+                    'PREPARE MANUAL': 'Prepare Manual',
+                    'GRINDING CNC': 'Loading CNC',
+                    'VISUAL CEK DINOLITE': 'Check Visual Dinolite',
+                    'FINAL INSPECTION ZOLLER': 'Check Zoller',
+                    'DELIVERY AEROLAP COATING': 'Delivery Supplier',
+                    'FINISH': 'Loading Finish'
+                };
+                return map[stageUpper] || stageUpper;
+            }
+
+            const scrollBox = document.getElementById('activity-scroll-box');
+            const toggleScrollBtn = document.getElementById('btn-toggle-autoscroll');
+            const speedSelect = document.getElementById('scroll-speed-select');
+
+            toggleScrollBtn.addEventListener('click', () => {
+                autoScrollEnabled = !autoScrollEnabled;
+                toggleScrollBtn.classList.toggle('running', autoScrollEnabled);
+                toggleScrollBtn.innerHTML = autoScrollEnabled
+                    ? `<svg class="vec-icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Auto-Scroll: ON</span>`
+                    : `<svg class="vec-icon-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Auto-Scroll: OFF</span>`;
+            });
+
+            scrollBox.addEventListener('mouseenter', () => { userHoveringTable = true; });
+            scrollBox.addEventListener('mouseleave', () => { userHoveringTable = false; });
+            scrollBox.addEventListener('touchstart', () => { userHoveringTable = true; }, { passive: true });
+            scrollBox.addEventListener('touchend', () => { userHoveringTable = false; }, { passive: true });
+
+            function stepContinuousScroll() {
+                const keywordActive = document.getElementById('search-input').value.trim().length > 0;
+                const maxScroll = scrollBox.scrollHeight - scrollBox.clientHeight;
+
+                if (autoScrollEnabled && !userHoveringTable && !keywordActive && maxScroll > 8) {
+                    const speed = parseFloat(speedSelect.value) || 0.9;
+                    scrollRemainder += speed;
+                    if (scrollRemainder >= 1) {
+                        const stepPx = Math.floor(scrollRemainder);
+                        scrollRemainder -= stepPx;
+                        if (scrollBox.scrollTop + stepPx >= maxScroll) {
+                            scrollBox.scrollTop = 0;
+                        } else {
+                            scrollBox.scrollTop += stepPx;
+                        }
+                    }
+                }
+                requestAnimationFrame(stepContinuousScroll);
+            }
+            requestAnimationFrame(stepContinuousScroll);
+
+            const modalEl = document.getElementById('subprogress-modal');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+
+            function openSubProgressModal(stageKey) {
+                activeModalStage = stageKey;
+                renderSubProgressModal(stageKey);
+                modalEl.classList.add('open');
+            }
+
+            function closeSubProgressModal() {
+                activeModalStage = null;
+                modalEl.classList.remove('open');
+            }
+
+            function renderSubProgressModal(stageKey) {
+                const stageTitleMap = {
+                    'PREPARE MANUAL': 'Total Prepare Manual',
+                    'GRINDING CNC': 'Total Loading CNC',
+                    'VISUAL CEK DINOLITE': 'Total Check Visual Dinolite',
+                    'FINAL INSPECTION ZOLLER': 'Total Check Zoller',
+                    'DELIVERY AEROLAP COATING': 'Total Delivery Supplier',
+                    'FINISH': 'Total Loading Finish'
+                };
+
+                document.getElementById('modal-stage-title').textContent =
+                    `Detail Sub Progress — ${stageTitleMap[stageKey] || stageKey}`;
+                document.getElementById('modal-stage-subtitle').textContent =
+                    `Tahapan proses: ${mapSubProgressLabel(stageKey)} • Data real-time WKS CORE`;
+
+                let rows = [];
+                if (stageKey === 'FINISH') {
+                    rows = trackingFinish.map((f) => ({
+                        itemNumber: f.itemNumber || '-',
+                        description: f.description || '-',
+                        qty: Number(f.qty) || 0,
+                        typeGrinding: f.typeGrinding || '-',
+                        info: f.finishedAt ? `Selesai • ${f.finishedAt}` : 'Selesai',
+                        pic: f.pic || 'Administrator'
+                    }));
+                } else {
+                    rows = resolvedActiveRows
+                        .filter((a) => a.resolvedStage === stageKey)
+                        .map((a) => ({
+                            itemNumber: a.itemNumber || '-',
+                            description: a.description || '-',
+                            qty: Number(a.qty) || 0,
+                            typeGrinding: a.typeGrinding || '-',
+                            info: a.priority || 'Reguler',
+                            pic: a.pic || 'Administrator'
+                        }));
+                }
+
+                const totalQty = rows.reduce((s, r) => s + r.qty, 0);
+                document.getElementById('modal-total-summary').textContent =
+                    `Total Kuantitas: ${totalQty.toLocaleString('id-ID')} pcs • Jumlah Batch/Item: ${rows.length}`;
+
+                const modalTbody = document.getElementById('modal-detail-tbody');
+                if (rows.length === 0) {
+                    modalTbody.innerHTML = `<tr><td colspan="7" class="empty-msg">Belum ada data pada sub-progress ini.</td></tr>`;
+                    return;
+                }
+
+                modalTbody.innerHTML = rows.map((r, idx) => {
+                    const typeClass = r.typeGrinding.toLowerCase() === 'new grinding'
+                        ? 'badge-type badge-new'
+                        : 'badge-type badge-re';
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td><span class="code-pill">${escapeHtml(r.itemNumber)}</span></td>
+                            <td><strong>${escapeHtml(r.description)}</strong></td>
+                            <td><strong>${r.qty}</strong> pcs</td>
+                            <td><span class="${typeClass}">${escapeHtml(r.typeGrinding)}</span></td>
+                            <td><span class="time-cell">${escapeHtml(r.info)}</span></td>
+                            <td><span class="pic-chip">${SVG_USER}<span>${escapeHtml(r.pic)}</span></span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            modalCloseBtn.addEventListener('click', closeSubProgressModal);
+            modalEl.addEventListener('click', (e) => {
+                if (e.target === modalEl) closeSubProgressModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modalEl.classList.contains('open')) {
+                    closeSubProgressModal();
+                }
+            });
+
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentTab = btn.getAttribute('data-tab');
+                    quickTypeFilter = '';
+                    document.getElementById('filter-stage-select').value = 'ALL';
+                    scrollBox.scrollTop = 0;
+                    renderActivityTable();
+                });
+            });
+
+            document.getElementById('filter-stage-select').addEventListener('change', () => {
+                quickTypeFilter = '';
+                currentTab = 'ALL';
+                document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === 'ALL'));
+                scrollBox.scrollTop = 0;
+                renderActivityTable();
+            });
+
+            document.getElementById('search-input').addEventListener('input', renderActivityTable);
+
+            document.querySelectorAll('.kpi-tile[data-quick-filter]').forEach((tile) => {
+                tile.addEventListener('click', () => {
+                    const mode = tile.getAttribute('data-quick-filter');
+                    document.getElementById('filter-stage-select').value = 'ALL';
+
+                    if (mode === 'NEW_GRINDING' || mode === 'RE_GRINDING') {
+                        currentTab = 'ACTIVE';
+                        quickTypeFilter = mode;
+                    } else if (mode === 'FINISH') {
+                        currentTab = 'FINISH';
+                        quickTypeFilter = '';
+                    } else if (mode === 'REPAIR') {
+                        currentTab = 'REPAIR';
+                        quickTypeFilter = '';
+                    }
+
+                    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === currentTab));
+                    scrollBox.scrollTop = 0;
+                    renderActivityTable();
+                });
+            });
+
+            document.querySelectorAll('.sub-tile[data-popup-stage]').forEach((card) => {
+                card.addEventListener('click', () => {
+                    const stageKey = card.getAttribute('data-popup-stage');
+                    openSubProgressModal(stageKey);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
